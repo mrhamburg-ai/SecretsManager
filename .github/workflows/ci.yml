@@ -74,7 +74,9 @@ jobs:
           fi
 
           dotnet publish "$project" -c Release -o "$RUNNER_TEMP/api-current/$name"
-          dotnet publish "$base_project" -c Release -o "$RUNNER_TEMP/api-base/$name"
+          # The base is only an API reference. Auditing it would fail every PR, including the one with
+          # the fix, as soon as an advisory is published for a package on main.
+          dotnet publish "$base_project" -c Release -p:NuGetAudit=false -o "$RUNNER_TEMP/api-base/$name"
 
           echo "Checking API compatibility for $name."
           dotnet "$RUNNER_TEMP/api-checker/ApiCompatChecker.dll" \
